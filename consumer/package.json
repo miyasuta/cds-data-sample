@@ -4,6 +4,8 @@
   "type": "module",
   "dependencies": {
     "@sap/cds": "^10",
+    "cds-data-federation": "^0.4.0",
+    "cds-data-pipeline": "^0.4.0",
     "provider-catalog-service": "^1.0.0"
   },
   "devDependencies": {
