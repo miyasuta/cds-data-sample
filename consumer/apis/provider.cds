@@ -1,0 +1,29 @@
+using { CatalogService } from 'provider-catalog-service';
+namespace consumer.catalog; // 名前の衝突を避けるために定義
+
+entity Products as projection on CatalogService.Products {
+    ID,
+    name,
+    price,
+    currency,
+    stock,
+    modifiedAt,
+    category : redirected to Categories,
+    supplier : redirected to Suppliers
+}
+
+entity Categories as projection on CatalogService.Categories {
+    ID,
+    name,
+    description,
+    modifiedAt
+}
+
+entity Suppliers as projection on CatalogService.Suppliers {
+    ID,
+    name,
+    country,
+    city,
+    email,
+    modifiedAt
+}

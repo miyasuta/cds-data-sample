@@ -1,4 +1,5 @@
 using { managed } from '@sap/cds/common';
+using { consumer.catalog } from '../apis/provider';
 namespace consumer;
 
 entity Orders: managed {
@@ -10,4 +11,5 @@ entity OrderItems: managed {
     key ID: UUID;
         order: Association to Orders;
         quantity: Integer;
+        product: Association to catalog.Products;
 }
