@@ -1,0 +1,6 @@
+createdAt,createdBy,modifiedAt,modifiedBy,ID,name,description
+2026-01-10T09:00:00.000Z,system,2026-01-10T09:00:00.000Z,system,1,(test) Beverages,"Tea, coffee, juice and more"
+2026-01-11T09:00:00.000Z,system,2026-02-15T10:30:00.000Z,system,2,(test) Seasonings,"Soy sauce, miso, spices and more"
+2026-01-12T09:00:00.000Z,system,2026-01-12T09:00:00.000Z,system,3,(test) Sweets,"Japanese and Western sweets, snacks"
+2026-01-13T09:00:00.000Z,system,2026-03-20T14:00:00.000Z,system,4,(test) Dairy,"Cheese, yogurt, butter and more"
+2026-01-14T09:00:00.000Z,system,2026-01-14T09:00:00.000Z,system,5,(test) Grains & Noodles,"Rice, pasta, soba and more"

@@ -1,0 +1,6 @@
+createdAt,createdBy,modifiedAt,modifiedBy,ID,name,country,city,email
+2026-01-15T09:00:00.000Z,system,2026-04-01T09:15:00.000Z,system,1,"(test) Yamakawa Foods Co., Ltd.",JP,Shizuoka,sales@yamakawa.example.com
+2026-01-16T09:00:00.000Z,system,2026-01-16T09:00:00.000Z,system,2,"(test) Hokkai Dairy Co., Ltd.",JP,Sapporo,info@hokkai-dairy.example.com
+2026-02-02T09:00:00.000Z,system,2026-05-12T11:00:00.000Z,system,3,(test) Pacific Foods Inc.,US,Seattle,orders@pacific-foods.example.com
+2026-02-20T09:00:00.000Z,system,2026-02-20T09:00:00.000Z,system,4,(test) Rhein Delikatessen GmbH,DE,Cologne,kontakt@rhein-deli.example.com
+2026-03-05T09:00:00.000Z,system,2026-06-18T16:45:00.000Z,system,5,(test) Milano Gusto S.r.l.,IT,Milan,ciao@milano-gusto.example.com
