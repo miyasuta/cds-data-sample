@@ -5,7 +5,6 @@ service OrderService {
     entity Orders     as projection on consumer.Orders;
     entity OrderItems as projection on consumer.OrderItems;
 
-    @readonly
     entity Products   as projection on remote.Products;
 
     @readonly

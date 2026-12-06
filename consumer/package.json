@@ -4,6 +4,7 @@
   "type": "module",
   "dependencies": {
     "@sap/cds": "^10",
+    "cds-caching": "^3.1.1",
     "cds-data-federation": "^0.4.0",
     "cds-data-pipeline": "^0.4.0",
     "provider-catalog-service": "^1.0.0"
@@ -19,6 +20,14 @@
     "requires": {
       "CatalogService": {
         "kind": "hcql"
+      },
+      "data-pipeline": {
+        "impl": "cds-data-pipeline",
+        "management": {
+          "reuse": {
+            "api": true
+          }
+        }
       }
     }
   }
