@@ -1,0 +1,28 @@
+@server=http://localhost:4005
+@username=alice
+@password=
+
+### キャッシュの確認
+GET   {{server}}/odata/v4/order/Products(1)?$select=ID,stock
+
+###
+PATCH {{server}}/odata/v4/order/Products(1)   
+Content-Type: application/json
+
+{"stock": 33}
+
+### entity cacheの確認
+GET {{server}}/odata/v4/order/Products?$top=3&$select=ID,stock
+
+###
+GET {{server}}/odata/v4/order/Products?$top=2&$select=ID,stock
+
+###
+GET {{server}}/odata/v4/order/Products?$filter=stock gt 50&$orderby=price&$top=2
+
+
+
+
+
+
+

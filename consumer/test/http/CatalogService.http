@@ -1,0 +1,329 @@
+@server=http://localhost:4004
+@username=alice
+@password=
+
+
+# Service endpoint: odata/v4/catalog/
+
+### Products
+# @name Products_GET
+GET {{server}}/odata/v4/catalog/Products
+Authorization: Basic {{username}}:{{password}}
+
+
+### Products
+# @name Products_POST
+POST {{server}}/odata/v4/catalog/Products
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": 19612028,
+  "createdAt": "2000-05-25T15:00:00.000Z",
+  "createdBy": "createdBy-19612028",
+  "modifiedAt": "2019-04-08T15:00:00.000Z",
+  "modifiedBy": "modifiedBy-19612028",
+  "name": "name-19612028",
+  "price": 7563835.02,
+  "currency": "028",
+  "stock": 41,
+  "category": {
+    "ID": 30817526
+  },
+  "supplier": {
+    "ID": 16503162
+  }
+}
+
+
+### Products
+# @name Products_PATCH
+PATCH {{server}}/odata/v4/catalog/Products/19612028
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": 19612028,
+  "createdAt": "2000-05-25T15:00:00.000Z",
+  "createdBy": "createdBy-19612028",
+  "modifiedAt": "2019-04-08T15:00:00.000Z",
+  "modifiedBy": "modifiedBy-19612028",
+  "name": "name-19612028",
+  "price": 7563835.02,
+  "currency": "028",
+  "stock": 41,
+  "category": {
+    "ID": 30817526
+  },
+  "supplier": {
+    "ID": 16503162
+  }
+}
+
+
+### Products
+# @name Products_DELETE
+DELETE {{server}}/odata/v4/catalog/Products/19612028
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+
+### Categories
+# @name Categories_GET
+GET {{server}}/odata/v4/catalog/Categories
+Authorization: Basic {{username}}:{{password}}
+
+
+### Categories
+# @name Categories_POST
+POST {{server}}/odata/v4/catalog/Categories
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": 30817526,
+  "createdAt": "2021-04-07T15:00:00.000Z",
+  "createdBy": "createdBy-30817526",
+  "modifiedAt": "2015-07-08T15:00:00.000Z",
+  "modifiedBy": "modifiedBy-30817526",
+  "name": "name-30817526",
+  "description": "description-30817526"
+}
+
+
+### Categories
+# @name Categories_PATCH
+PATCH {{server}}/odata/v4/catalog/Categories/30817526
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": 30817526,
+  "createdAt": "2021-04-07T15:00:00.000Z",
+  "createdBy": "createdBy-30817526",
+  "modifiedAt": "2015-07-08T15:00:00.000Z",
+  "modifiedBy": "modifiedBy-30817526",
+  "name": "name-30817526",
+  "description": "description-30817526"
+}
+
+
+### Categories
+# @name Categories_DELETE
+DELETE {{server}}/odata/v4/catalog/Categories/30817526
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+
+### Suppliers
+# @name Suppliers_GET
+GET {{server}}/odata/v4/catalog/Suppliers
+Authorization: Basic {{username}}:{{password}}
+
+
+### Suppliers
+# @name Suppliers_POST
+POST {{server}}/odata/v4/catalog/Suppliers
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": 16503162,
+  "createdAt": "2010-03-14T15:00:00.000Z",
+  "createdBy": "createdBy-16503162",
+  "modifiedAt": "2016-10-29T15:00:00.000Z",
+  "modifiedBy": "modifiedBy-16503162",
+  "name": "name-16503162",
+  "country": "62",
+  "city": "city-16503162",
+  "email": "email-16503162"
+}
+
+
+### Suppliers
+# @name Suppliers_PATCH
+PATCH {{server}}/odata/v4/catalog/Suppliers/16503162
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": 16503162,
+  "createdAt": "2010-03-14T15:00:00.000Z",
+  "createdBy": "createdBy-16503162",
+  "modifiedAt": "2016-10-29T15:00:00.000Z",
+  "modifiedBy": "modifiedBy-16503162",
+  "name": "name-16503162",
+  "country": "62",
+  "city": "city-16503162",
+  "email": "email-16503162"
+}
+
+
+### Suppliers
+# @name Suppliers_DELETE
+DELETE {{server}}/odata/v4/catalog/Suppliers/16503162
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+
+# Service endpoint: hcql/catalog/
+
+### Products
+# @name Products_GET
+GET {{server}}/hcql/catalog/Products
+Authorization: Basic {{username}}:{{password}}
+
+
+### Products
+# @name Products_POST
+POST {{server}}/hcql/catalog/Products
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": 19612028,
+  "createdAt": "2000-05-25T15:00:00.000Z",
+  "createdBy": "createdBy-19612028",
+  "modifiedAt": "2019-04-08T15:00:00.000Z",
+  "modifiedBy": "modifiedBy-19612028",
+  "name": "name-19612028",
+  "price": 7563835.02,
+  "currency": "028",
+  "stock": 41,
+  "category": {
+    "ID": 30817526
+  },
+  "supplier": {
+    "ID": 16503162
+  }
+}
+
+
+### Products
+# @name Products_PATCH
+PATCH {{server}}/hcql/catalog/Products/19612028
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": 19612028,
+  "createdAt": "2000-05-25T15:00:00.000Z",
+  "createdBy": "createdBy-19612028",
+  "modifiedAt": "2019-04-08T15:00:00.000Z",
+  "modifiedBy": "modifiedBy-19612028",
+  "name": "name-19612028",
+  "price": 7563835.02,
+  "currency": "028",
+  "stock": 41,
+  "category": {
+    "ID": 30817526
+  },
+  "supplier": {
+    "ID": 16503162
+  }
+}
+
+
+### Products
+# @name Products_DELETE
+DELETE {{server}}/hcql/catalog/Products/19612028
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+
+### Categories
+# @name Categories_GET
+GET {{server}}/hcql/catalog/Categories
+Authorization: Basic {{username}}:{{password}}
+
+
+### Categories
+# @name Categories_POST
+POST {{server}}/hcql/catalog/Categories
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": 30817526,
+  "createdAt": "2021-04-07T15:00:00.000Z",
+  "createdBy": "createdBy-30817526",
+  "modifiedAt": "2015-07-08T15:00:00.000Z",
+  "modifiedBy": "modifiedBy-30817526",
+  "name": "name-30817526",
+  "description": "description-30817526"
+}
+
+
+### Categories
+# @name Categories_PATCH
+PATCH {{server}}/hcql/catalog/Categories/30817526
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": 30817526,
+  "createdAt": "2021-04-07T15:00:00.000Z",
+  "createdBy": "createdBy-30817526",
+  "modifiedAt": "2015-07-08T15:00:00.000Z",
+  "modifiedBy": "modifiedBy-30817526",
+  "name": "name-30817526",
+  "description": "description-30817526"
+}
+
+
+### Categories
+# @name Categories_DELETE
+DELETE {{server}}/hcql/catalog/Categories/30817526
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+
+### Suppliers
+# @name Suppliers_GET
+GET {{server}}/hcql/catalog/Suppliers
+Authorization: Basic {{username}}:{{password}}
+
+
+### Suppliers
+# @name Suppliers_POST
+POST {{server}}/hcql/catalog/Suppliers
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": 16503162,
+  "createdAt": "2010-03-14T15:00:00.000Z",
+  "createdBy": "createdBy-16503162",
+  "modifiedAt": "2016-10-29T15:00:00.000Z",
+  "modifiedBy": "modifiedBy-16503162",
+  "name": "name-16503162",
+  "country": "62",
+  "city": "city-16503162",
+  "email": "email-16503162"
+}
+
+
+### Suppliers
+# @name Suppliers_PATCH
+PATCH {{server}}/hcql/catalog/Suppliers/16503162
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": 16503162,
+  "createdAt": "2010-03-14T15:00:00.000Z",
+  "createdBy": "createdBy-16503162",
+  "modifiedAt": "2016-10-29T15:00:00.000Z",
+  "modifiedBy": "modifiedBy-16503162",
+  "name": "name-16503162",
+  "country": "62",
+  "city": "city-16503162",
+  "email": "email-16503162"
+}
+
+
+### Suppliers
+# @name Suppliers_DELETE
+DELETE {{server}}/hcql/catalog/Suppliers/16503162
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
