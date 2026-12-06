@@ -1,0 +1,12 @@
+@server=http://localhost:4005
+@username=alice
+@password=
+
+###
+GET {{server}}/pipeline/
+
+### 
+GET {{server}}/pipeline/PipelineRuns
+
+###
+GET {{server}}/pipeline/Pipelines
