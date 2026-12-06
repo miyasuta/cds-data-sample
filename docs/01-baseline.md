@@ -127,7 +127,9 @@ provider は**起動しないでおく**。ログに次のように出れば、�
   ...
 ```
 
-`connect to CatalogService` と出る場合は、起動中のサービスを参照している。
+consumer の `cds.requires` に `CatalogService` を定義した後（[02](02-delegate.md)）は、
+`connect to CatalogService` と出る場合、起動中のサービスを参照している。
+定義する前のベースラインでは、provider が起動していてもモックになる。
 
 リクエスト:
 
