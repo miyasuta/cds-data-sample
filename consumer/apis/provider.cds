@@ -13,6 +13,7 @@ entity Products as projection on CatalogService.Products {
     supplier : redirected to Suppliers
 }
 
+@federation.replicate: { preload: true }
 entity Categories as projection on CatalogService.Categories {
     ID,
     name,

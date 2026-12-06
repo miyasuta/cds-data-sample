@@ -1,3 +1,6 @@
-@server=http://localhost:4004
+@server=http://localhost:4005
 @username=alice
 @password=
+
+###
+GET {{server}}/odata/v4/order/Categories

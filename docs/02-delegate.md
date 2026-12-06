@@ -399,8 +399,6 @@ federation のインストールのページと caching のページを読んだ
 
 `Products` は 20 件程度なので、`entity` の初回の負荷は見えない。大きなエンティティでの影響は未計測。
 
-リポジトリの現在のコードは `entity` の設定になっている。
-
 ## F6: OData と HCQL の比較
 
 `CatalogService` の接続を `hcql` と `odata` で切り替えて、同じリクエストを比べた。
