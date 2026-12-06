@@ -1,7 +1,7 @@
 using { CatalogService } from 'provider-catalog-service';
 namespace consumer.catalog; // 名前の衝突を避けるために定義
 
-@federation.delegate: { update: true, cache: { ttl: 60000, strategy: 'entity' } }
+@federation.delegate: { update: true }
 entity Products as projection on CatalogService.Products {
     ID,
     name,

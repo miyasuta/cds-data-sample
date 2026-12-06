@@ -20,6 +20,22 @@ GET {{server}}/odata/v4/order/Products?$top=2&$select=ID,stock
 ###
 GET {{server}}/odata/v4/order/Products?$filter=stock gt 50&$orderby=price&$top=2
 
+### federationではproductが返らない
+GET {{server}}/odata/v4/order/Orders?$expand=items($expand=product)
+
+### F6
+### odataクエリの確認
+GET   {{server}}/odata/v4/order/OrderItems?$expand=product
+
+###
+GET   {{server}}/odata/v4/order/OrderItems?$filter=product/price gt 10&$expand=product
+
+###
+PATCH {{server}}/odata/v4/order/Products(1)   
+Content-Type: application/json
+
+{"stock": 77}
+
 
 
 

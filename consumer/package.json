@@ -19,7 +19,7 @@
   "cds": {
     "requires": {
       "CatalogService": {
-        "kind": "hcql"
+        "kind": "odata"
       },
       "data-pipeline": {
         "impl": "cds-data-pipeline",

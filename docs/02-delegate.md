@@ -1,7 +1,7 @@
 # 02. `@federation.delegate`（Products）の検証
 
 [ベースライン](01-baseline.md)に cds-data プラグインを入れ、`Products` を都度取得にして
-F1〜F5 を試した記録。
+F1〜F6 を試した記録。
 
 ## 結果の確認方法の区分
 
@@ -93,9 +93,9 @@ GET http://localhost:4005/odata/v4/order/Products?$filter=stock gt 50&$orderby=p
 結果（実接続）: `$filter` / `$orderby` / `$top` / `$count` と、Consumption View の列の指定が、
 **1 本のクエリ**で provider に届いた。
 
-### HCQL と OData の違い（F6 の途中経過）
+### HCQL と OData の違い
 
-`kind` を `odata` にして同じリクエストを送った。
+`kind` を `odata` にして同じリクエストを送った（全体の比較は [F6](#f6-odata-と-hcql-の比較)）。
 
 | 接続 | provider に届いたもの |
 |---|---|
@@ -401,6 +401,80 @@ federation のインストールのページと caching のページを読んだ
 
 リポジトリの現在のコードは `entity` の設定になっている。
 
+## F6: OData と HCQL の比較
+
+`CatalogService` の接続を `hcql` と `odata` で切り替えて、同じリクエストを比べた。
+
+### 比べ方
+
+- **ログ（実接続）:** `kind` を `odata` にして、provider を `DEBUG=odata` で起動し、F2・F3・F4 を実行して、届くクエリを見る
+- **機械的な比較（隔離）:** 1 つの provider に、HCQL の consumer と OData の consumer を別ポートで同時につなぎ、
+  同じ 17 リクエストを送って、ステータスと JSON（`modifiedAt` は除く）を比べる
+- キャッシュは外し、`@federation.delegate: { update: true }` だけにする
+
+### 結果の同一性
+
+**GET は、すべてステータスも JSON も並び順も同じ**だった（隔離）。
+
+- F1 の絞り込み・並べ替え・件数、`$skip`、キー指定、`contains()`
+- `Products?$expand=category,supplier`、`OrderItems?$expand=product`
+- `product/price gt 10` での絞り込み、`$orderby=product/price`（どちらも並べ替えは無視される）
+- 入れ子の `$expand`（どちらも `product` が展開されない）
+
+### 違い
+
+#### provider に届くクエリ
+
+| リクエスト | HCQL | OData | 区分 |
+|---|---|---|---|
+| F2 `OrderItems?$expand=product` | 1 本 | **2 本**（`$top=1000`、続けて `$skip=10`） | 実接続 |
+| F3 `product/price gt 10` | 2 本 | **4 本**（`ID` の取得が 2 本、展開用の取得が 2 本） | 実接続 |
+| F4 PATCH | `UPDATE` の CQN | `PATCH /odata/v4/catalog/Products(1)` | 実接続 |
+| キーの条件 | `ID in (...)` | `ID eq 1 or ID eq 9 or ...` | 実接続 |
+| 価格の条件（F3） | `price > '10'`（文字列） | `price gt 10`（数値） | 実接続 |
+
+provider へのログ行数は、隔離でも同じ傾向だった（`$expand` と `contains()` の読み取りは HCQL 1 本、OData 2 本）。
+
+#### 本数が増える理由（プラグインの実装）
+
+OData が余計に 1 本多いのは、OData や CAP の仕様ではなく、**プラグインが読み取りをページ送りしているから**
+（コード、`srv/delegation/paged-remote-query.js` のコメント）。
+
+- OData のリモートには、`$top` に関係なく返す行数を制限するものがある（例: Northwind は 20 行）
+- CAP の `srv.run()` は、そのときの `@odata.nextLink` を捨てて、配列だけを返す。そのまま転送すると、**結果が黙って途中で切れる**
+- そこでプラグインは `$top=1000` / `$skip` で、**空のページが返るまで**繰り返す
+- クライアントが `$top` を指定し、その件数がそろえば止まる。展開や絞り込みの内部クエリは `$top` を持たないので、
+  **空のページを確認する 1 本が必ず余計に届く**
+- HCQL は行数の制限がないので、1 回で読む
+
+つまり、`req.query` をそのまま `remote.run` に渡す自前のハンドラは 1 回しか送らない。その代わり、
+行数を制限するリモートでは黙って切り詰められる。**プラグインを使う利点（切り詰めに強い）の代償が、OData のときの往復の増加**。
+上限のない provider では、無駄になる。
+
+キーの条件が `or` でつながるので、プラグインの 100 件ずつの取得で URL が長くなる。
+キーが UUID のように長いと、URL の長さの制限に当たる可能性がある（未検証）。
+
+#### 更新とエラー（隔離）
+
+| 項目 | HCQL | OData |
+|---|---|---|
+| PATCH の応答 | `{"stock":77,"affected":1}`（送った項目と **`affected`**） | エンティティ全体 |
+| 存在しないキー（PATCH / GET） | 404、`Remote call failed with status code undefined: Not Found` | 404、`Not Found` |
+| `{"stock":"abc"}` | 400（consumer が検証。provider には届かない） | 同じ |
+| POST（更新のみ許可） | 405 | 405 |
+
+- HCQL では、provider の内部の `affected` が consumer の応答に混ざる。クライアントにエンティティが返らない
+- HCQL のエラーメッセージに `status code undefined` が出る。ステータスは正しい
+- `price: -5` は provider が受け付けた。provider に検証がないためで、プラグインとは関係ない
+
+フラット化（`categoryName`）の違いは、[追加実験 A](#a-consumption-view-のフラット化)のとおり。
+
+### まとめ
+
+- **結果は同じ**。違いは、provider への往復の数と、更新・エラーの応答の形
+- 本数の違いはプラグインのページ送りによる。行数を制限しない provider では、HCQL のほうが少ない
+- 本番の `$expand` で長いキーを使うときは、OData の URL の長さに注意する（未検証）
+
 ## シナリオの状況
 
 | シナリオ | 状況 |
@@ -410,5 +484,5 @@ federation のインストールのページと caching のページを読んだ
 | F3 絞り込み・並べ替え | 確認済み（絞り込みは可、並べ替えは無視される） |
 | F4 `writable` | 確認済み |
 | F5 キャッシュ | 確認済み（`response` は無効化のハンドラが必要、`entity` は更新が TTL 待ち） |
-| F6 OData と HCQL | F1 のクエリ比較のみ |
+| F6 OData と HCQL | 確認済み（結果は同じ。本数と更新・エラーの応答が違う） |
 | R1〜R3 / P1〜P3 / X1 | 未実施 |
