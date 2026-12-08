@@ -220,6 +220,8 @@ Invalid navigation along association “product” in path “product.price” t
 `@cds.persistence.table: true` を付ける（`annotation-scanner.js`）ので、ローカルにテーブルができ、
 ローカル側のフラット化も動くはず。R1 で `Categories` を使って確かめる。
 
+→ `Products` を一時的に複製にして確認した。動いた（[03-replicate](03-replicate.md#delegate-の制限は解消するか)）。
+
 ## F4: 更新（`writable`）
 
 ### 手順と結果
@@ -385,7 +387,7 @@ federation のインストールのページと caching のページを読んだ
 - TTL 切れの読み取りは、取り直す間待たされる設定のはず（ドキュメントの `wait` の既定値は `true`。
   待ち時間は未計測）
 - 入れ子の `$expand`（`Orders?$expand=items($expand=product)`）は、`entity` にしても展開されない。
-  `replicate` ではローカルにテーブルができるので動く見立て。R1 で確かめる（未検証）
+  `replicate` では展開できた（[03-replicate](03-replicate.md#delegate-の制限は解消するか)）
 
 ### 戦略の比較
 

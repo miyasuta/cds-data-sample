@@ -1,6 +1,7 @@
 # 03. `@federation.replicate`（Categories）の検証
 
 [02-delegate](02-delegate.md) の続き。`Categories` を annotation だけで複製し、R1〜R3 を試した記録。
+あわせて、delegate の制限が複製で解消するかを確かめた。
 X1 と pipeline（P1〜P3）は未実施。
 
 ## 結果の確認方法の区分
@@ -203,16 +204,46 @@ Content-Type: application/json
 - annotation の指定だけで、定期的な `full` を delta と併用できるか。できない場合は、
   外部のスケジューラから `execute` を呼ぶ形になる
 
+## delegate の制限は解消するか
+
+[02-delegate](02-delegate.md) で delegate ではできなかったことを、複製で試した。
+`OrderItems` から辿れる関連先は `Products` なので、**`Products` を一時的に複製**にした。確認後は元に戻した。
+
+```cds
+@federation.replicate: { preload: true }   // 一時的に delegate から置き換え
+```
+
+```cds
+entity OrderItems as projection on consumer.OrderItems {
+    *,
+    product.price as productPrice
+};
+```
+
+```
+GET http://localhost:4005/odata/v4/order/Orders?$expand=items($expand=product)
+GET http://localhost:4005/odata/v4/order/OrderItems?$orderby=product/price&$expand=product
+GET http://localhost:4005/odata/v4/order/OrderItems?$orderby=productPrice&$filter=productPrice gt 10
+```
+
+| 確認内容 | delegate | replicate | 区分 |
+|---|---|---|---|
+| 入れ子の `$expand` | `product` がない（エラーなし） | 明細 10 件すべてに `product` がある | 実接続 |
+| `$orderby=product/price` | 黙って無視される | `asc` / `desc` とも価格順。`$top=3` は安い順の 3 件 | 実接続 |
+| `product.price as productPrice` の起動 | `@cds.persistence.skip` のエラー | 起動できる | 実接続 |
+| `productPrice` での絞り込み・並べ替え | 試せない | 4 件が `12.00`、`13.50`、`15.80`、`32.00` の順 | 実接続 |
+
+- 解消する理由: ローカルにテーブルができ、**ローカル DB で JOIN できる**
+- トレードオフ: データは同期した時点のもの。`Products` の価格や在庫のように変わりやすい項目では注意する
+- これらのリクエストで provider にクエリが届かないことは、ログでは未確認（確認したのは応答の内容）
+- `product.price as productPrice` は射影（`as projection on`）の書き方で、エンティティ定義では構文エラーになる。
+  db 層で定義する場合は calculated element になるが、複製した関連先で動くかは未検証
+
 ## 未実施・次にやること
 
 | 項目 | 内容 |
 |---|---|
-| 入れ子の `$expand` | `Orders?$expand=items($expand=product)` が、ローカルのテーブルで展開できるか（delegate では展開されなかった） |
-| ローカル側のフラット化 | `OrderItems` から複製したエンティティの項目を辿る定義が、起動できるか（delegate では起動エラー）。見立ては「`replicate` ならプラグインが `skip: false` と `table: true` を付けるので動く」 |
 | X1 | provider 停止時、複製済みデータで動き続けるか。`full` が失敗したときに複製が残るか |
-
-入れ子の `$expand` とフラット化は、`Categories` を対象に試す想定。`Products` は delegate のままなので、
-`Products` の項目では確かめられない。
 
 ## シナリオの状況
 
@@ -221,4 +252,5 @@ Content-Type: application/json
 | R1 `preload` / `schedule` | 確認済み |
 | R2 `delta` | 確認済み（`created` は書き込み件数、基準は前回の実行時刻） |
 | R3 削除 | 確認済み（`delta` では残る。`full` の実行で消えるが、`deleted` には数えられない） |
+| delegate の制限（入れ子の `$expand`、並べ替え、フラット化） | 確認済み（複製では解消する） |
 | P1〜P3 / X1 | 未実施 |
