@@ -13,7 +13,7 @@ entity Products as projection on CatalogService.Products {
     supplier : redirected to Suppliers
 }
 
-@federation.replicate: { preload: true, schedule: 30000 }
+@federation.replicate: { preload: true, schedule: 30000, mode: 'delta', delta: { field: 'modifiedAt' }  }
 entity Categories as projection on CatalogService.Categories {
     ID,
     name,
