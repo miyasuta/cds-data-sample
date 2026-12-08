@@ -10,3 +10,13 @@ GET {{server}}/pipeline/PipelineRuns
 
 ###
 GET {{server}}/pipeline/Pipelines
+
+### execute full pipeline
+POST {{server}}/pipeline/execute
+Content-Type: application/json
+
+{
+    "name": "Categories",
+    "async": false,
+    "mode": "full"
+}

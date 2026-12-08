@@ -11,3 +11,9 @@ PATCH {{provider}}/odata/v4/catalog/Categories(1)
 Content-Type: application/json
 
 {"name": "Updated"}
+
+### Provider
+GET {{provider}}/odata/v4/catalog/Categories
+
+###
+DELETE {{provider}}/odata/v4/catalog/Categories(5)
