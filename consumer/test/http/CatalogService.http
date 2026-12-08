@@ -1,6 +1,13 @@
 @server=http://localhost:4005
+@provider=http://localhost:4004
 @username=alice
 @password=
 
 ###
-GET {{server}}/odata/v4/order/Categories
+GET {{server}}/odata/v4/order/Categories(1)
+
+###
+PATCH {{provider}}/odata/v4/catalog/Categories(1)
+Content-Type: application/json
+
+{"name": "Updated"}
