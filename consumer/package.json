@@ -25,7 +25,8 @@
         "impl": "cds-data-pipeline",
         "management": {
           "reuse": {
-            "api": true
+            "api": true,
+            "console": true
           }
         }
       }
