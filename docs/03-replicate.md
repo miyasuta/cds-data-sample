@@ -1,7 +1,7 @@
 # 03. `@federation.replicate`（Categories）の検証
 
-[02-delegate](02-delegate.md) の続き。`Categories` を annotation だけで複製し、R1・R2 を試した記録。
-R3（削除）以降は未実施。
+[02-delegate](02-delegate.md) の続き。`Categories` を annotation だけで複製し、R1〜R3 を試した記録。
+X1 と pipeline（P1〜P3）は未実施。
 
 ## 結果の確認方法の区分
 
@@ -150,14 +150,66 @@ WHERE modifiedAt > '<前回の実行時刻>' LIMIT 1000 OFFSET 0
 - 条件が `>` なので、基準時刻と同時刻の更新は境界で落ちる可能性がある
 - delta は、provider の `modifiedAt` が更新されることが前提。`managed` でない項目や、DB を直接書き換える運用では使えない
 
+## R3: provider での削除
+
+provider で 1 件削除し、30 秒以上待って、consumer の複製と `PipelineRuns` を確認する。
+
+```
+DELETE http://localhost:4004/odata/v4/catalog/Categories(5)
+GET    http://localhost:4005/odata/v4/order/Categories
+GET    http://localhost:4005/pipeline/PipelineRuns?$orderby=startTime desc&$top=3
+```
+
+| `mode` | 削除した行 | `created / updated / deleted` | 区分 |
+|---|---|---|---|
+| `delta` | **残り続ける** | `deleted` は 0 | 実接続 |
+| `full` | 消える | `4 / 0 / 0` | 実接続 |
+
+- delta の取得条件は `modifiedAt > <前回の実行時刻>` なので、削除された行は結果に現れない
+- `full` で消えるのは、**同期の前にローカルのテーブルを空にする**から
+  （コード、`cds-data-pipeline/srv/lib/Pipeline.js` の `_fullSync`）
+  1. ローカルのテーブルを全削除（`DELETE.from(entity)`）
+  2. `lastSync` と `lastKey` を消す
+  3. provider から取得して `UPSERT`
+- 事前の全削除は件数に数えられない。**`deleted` は 0 のままで、実行履歴から削除は追えない**
+
+### delta と full の組み合わせ
+
+普段は `delta` で同期し、削除を反映したいときだけ、`full` を 1 回実行する。
+
+```
+POST http://localhost:4005/pipeline/execute
+Content-Type: application/json
+
+{"name": "Categories", "mode": "full"}
+```
+
+| 順 | 実行 | `trigger` / `mode` | 書き込み | 複製の状態 | 区分 |
+|---|---|---|---|---|---|
+| 1 | `execute`（`mode` 省略） | `manual` / `delta` | 0 | 削除した行は残る | 実接続 |
+| 2 | `execute`（`mode: "full"`） | `manual` / `full` | 4 | 削除した行が消える | 実接続 |
+| 3 | 直後の定期実行 | `scheduled` / `delta` | 0 | そのまま | 実接続 |
+
+- `mode` を省略すると、パイプラインに設定した `mode` で実行される。delta の設定では、差分の取得を
+  手動で走らせるだけになる
+- `full` を挟んでも、定期実行は `delta` のまま続く。直後の delta は全件を取り直さない
+- `trigger` は省略すると `manual`。指定できるのは `manual` / `scheduled` / `external` / `event` で、
+  それ以外はエラーにならず `manual` になる（コード、`srv/DataPipelineManagementService.js`）
+
+### 未検証
+
+- `full` はテーブルを空にしてから取得する。取得に失敗したとき（provider の停止など）に、
+  全削除が巻き戻るか。X1 で確かめる
+- annotation の指定だけで、定期的な `full` を delta と併用できるか。できない場合は、
+  外部のスケジューラから `execute` を呼ぶ形になる
+
 ## 未実施・次にやること
 
 | 項目 | 内容 |
 |---|---|
-| R3 | provider で削除した行の扱い。予想は「delta では削除が伝わらず、ローカルに残る」（未検証） |
 | 入れ子の `$expand` | `Orders?$expand=items($expand=product)` が、ローカルのテーブルで展開できるか（delegate では展開されなかった） |
 | ローカル側のフラット化 | `OrderItems` から複製したエンティティの項目を辿る定義が、起動できるか（delegate では起動エラー）。見立ては「`replicate` ならプラグインが `skip: false` と `table: true` を付けるので動く」 |
-| X1 | provider 停止時、複製済みデータで動き続けるか |
+| X1 | provider 停止時、複製済みデータで動き続けるか。`full` が失敗したときに複製が残るか |
 
 入れ子の `$expand` とフラット化は、`Categories` を対象に試す想定。`Products` は delegate のままなので、
 `Products` の項目では確かめられない。
@@ -168,5 +220,5 @@ WHERE modifiedAt > '<前回の実行時刻>' LIMIT 1000 OFFSET 0
 |---|---|
 | R1 `preload` / `schedule` | 確認済み |
 | R2 `delta` | 確認済み（`created` は書き込み件数、基準は前回の実行時刻） |
-| R3 削除 | 未実施 |
+| R3 削除 | 確認済み（`delta` では残る。`full` の実行で消えるが、`deleted` には数えられない） |
 | P1〜P3 / X1 | 未実施 |
