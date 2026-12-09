@@ -21,6 +21,7 @@ entity Categories as projection on CatalogService.Categories {
     modifiedAt
 }
 
+@cds.persistence.table
 entity Suppliers as projection on CatalogService.Suppliers {
     ID,
     name,
