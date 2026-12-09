@@ -4,7 +4,7 @@
 @password=
 
 ###
-GET {{server}}/odata/v4/order/Categories(1)
+GET {{server}}/odata/v4/order/Categories
 
 ###
 PATCH {{provider}}/odata/v4/catalog/Categories(1)
@@ -17,3 +17,6 @@ GET {{provider}}/odata/v4/catalog/Categories
 
 ###
 DELETE {{provider}}/odata/v4/catalog/Categories(5)
+
+### 
+GET {{provider}}/odata/v4/catalog/Suppliers

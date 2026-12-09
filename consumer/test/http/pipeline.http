@@ -16,7 +16,8 @@ POST {{server}}/pipeline/execute
 Content-Type: application/json
 
 {
-    "name": "Categories",
+    "name": "Suppliers",
     "async": false,
-    "mode": "full"
+    "mode": "full",
+    "trigger": "external"
 }
