@@ -164,6 +164,42 @@ GET http://localhost:4005/odata/v4/order/OrderItems?$orderby=product/price&$expa
 プラグインではなく CAP 側の挙動。CAP 内部の該当箇所と、他のバージョンは未確認。
 provider 側でフラット化する方法は未確認。
 
+#### 同名の列がある場合だけの問題か
+
+プラグインなしの `remote.run` で、列の組み合わせを変えて比べた（@sap/cds 10.2.2、区分: 隔離）。
+
+| 列の書き方 | HCQL | OData |
+|---|---|---|
+| `category.description as categoryDescription`、`supplier.city as supplierCity`（同名なし） | 正しい | **別名が効かず**、`category_description`、`supplier_city` で返る |
+| `category.name as categoryName`（`name` が先） | **`categoryName` に商品名が入る** | **`categoryName` に商品名が入る**（`category_name` も返る） |
+| `category.name as categoryName`（`categoryName` が先、または `name` を選ばない） | 正しい | `category_name` で返り、`categoryName` がない |
+
+- HCQL: 試した範囲では、**パスの末尾の名前**（別名ではない）が、先に選ばれた列と同じときだけ起きる。
+  `〜.ID` や `〜.name` は重なりやすい
+- `supplier.ID as supplierKey` でも同じで、`supplierKey` に商品の `ID` が入る
+  （[04-pipeline](04-pipeline.md#on-条件の関連で回避できるか)）
+- OData: 同名がなくても、別名で返らない
+
+#### 公式ドキュメントの記述
+
+[CAP-Level Service Integration](https://cap.cloud.sap/docs/guides/integration/calesi) より（要約）。
+
+- Consumption View の例で、`airline.name as airline` のようなフラット化を使っている
+- OData はこの非正規化に対応していない。例が動くのは、provider が HCQL も提供しているから
+- リモートのエンティティへの関連の追加は、unmanaged association なら可能（managed は不可）
+- 同名の列で値を取り違える件の記載は、読んだ範囲にはない
+
+#### 指針（delegate の場合）
+
+| 操作 | 判断 |
+|---|---|
+| 項目の絞り込み、同じエンティティ内のリネーム | 使ってよい |
+| `redirected to` での関連の付け替え | 使ってよい（今のモデルで動いている） |
+| フラット化（HCQL） | パスの末尾の名前が他の列と重ならない場合だけ。`$select` で順番が変わるので、定義順での回避には頼らない |
+| フラット化（OData） | 避ける。`$expand` で取る |
+
+複製（replicate / pipeline）でフラット化した場合に同じことが起きるかは未検証。
+
 ### B. ローカル側のサービスにリモートの項目を持ってくる
 
 ```cds
